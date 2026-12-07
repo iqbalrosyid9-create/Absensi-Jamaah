@@ -12,11 +12,15 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #f0fdf4;
       overscroll-behavior-y: contain;
       -webkit-tap-highlight-color: transparent;
     }
@@ -32,55 +36,375 @@
     }
   </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+<body class="text-slate-800 min-h-screen flex flex-col">
 
-  <!-- Header -->
-  <header class="bg-emerald-800 border-b border-emerald-700 sticky top-0 z-40 shadow-md">
-    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center space-x-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center font-bold text-amber-300 shadow shrink-0 text-lg">
-          🕌
+  <!-- HEADER -->
+  <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-700 text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shadow-inner shrink-0">
+          <i class="fa-solid fa-mosque text-amber-300 text-lg"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm font-bold leading-tight truncate text-white">Presensi Jamaah</h1>
-          <p class="text-[10px] text-emerald-200 truncate font-medium">PPTQ Al Husna Lestari</p>
-          <p id="live-clock" class="text-[9px] text-emerald-300 font-mono">Memuat jam...</p>
+          <h1 class="text-sm font-extrabold leading-tight truncate tracking-tight">Presensi Jamaah</h1>
+          <p class="text-[10px] text-emerald-100 truncate font-medium">PPTQ Al Husna Lestari</p>
+          <p id="live-clock" class="text-[10px] text-amber-300 font-mono font-bold mt-0.5">Memuat jam...</p>
         </div>
       </div>
-      <div class="flex items-center space-x-1.5 shrink-0">
-        <span id="pending-badge" class="hidden px-2 py-1 text-[10px] font-bold rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/50 animate-pulse" title="Menunggu konfirmasi server">
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="pending-badge" class="hidden px-2 py-1 text-[10px] font-extrabold rounded-lg bg-amber-400 text-emerald-950 shadow-xs animate-pulse" title="Menunggu konfirmasi server">
           ⏳ 0
         </span>
-        <button id="btn-sync-manual" title="Sinkronisasi Google Sheets" class="p-1.5 text-xs rounded-lg bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-900 text-white font-medium shadow flex items-center justify-center">
-          🔄
+        <button id="btn-sync-manual" title="Sinkronisasi Google Sheets" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white border border-white/20 flex items-center justify-center transition">
+          <i class="fa-solid fa-arrows-rotate text-xs"></i>
         </button>
-        <button id="btn-open-settings" onclick="openSettingsModal()" title="Pengaturan Jadwal Sholat" class="p-1.5 text-xs rounded-lg bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-900 text-white font-medium shadow flex items-center justify-center">
-          ⚙️
+        <button id="btn-open-settings" onclick="openSettingsModal()" title="Pengaturan Jadwal Sholat" class="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white border border-white/20 flex items-center justify-center transition">
+          <i class="fa-solid fa-gear text-xs"></i>
         </button>
-        <span id="current-prayer-badge" class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600">
+        <span id="current-prayer-badge" class="px-2.5 py-1 text-[11px] font-extrabold rounded-full bg-amber-400 text-emerald-950 shadow-xs">
           Subuh
         </span>
       </div>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="flex-1 max-w-md w-full mx-auto p-4 pb-24 space-y-4">
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-md w-full mx-auto px-4 py-4 pb-24 space-y-4">
     
-    <!-- Tab 1: Scanner View -->
+    <!-- ==================== TAB 1: SCANNER VIEW ==================== -->
     <section id="tab-scan" class="space-y-4">
-      <div class="bg-gradient-to-r from-emerald-900 to-slate-800 p-3.5 rounded-2xl border border-emerald-700/60 shadow-lg text-center space-y-0.5">
-        <span class="text-xs uppercase tracking-wider text-emerald-400 font-bold">Sistem Presensi Sholat</span>
-        <h2 class="text-sm font-black text-amber-300 leading-snug">
-          Pondok Pesantren Tahfidzul Qur'an Al Husna Lestari
-        </h2>
-        <p class="text-[10px] text-slate-300">Pindai kartu santri atau gunakan input manual di bawah</p>
+
+      <!-- Kartu Kontrol Sesi & Scanner -->
+      <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <span class="text-[10px] uppercase tracking-wider font-extrabold text-emerald-700 block">Sesi Sholat Aktif</span>
+            <p class="text-xs text-slate-500 font-medium">Pindai QR kartu santri</p>
+          </div>
+          <select id="prayer-select" class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-1.5 text-xs font-extrabold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="Subuh">Subuh</option>
+            <option value="Dzuhur">Dzuhur</option>
+            <option value="Ashar">Ashar</option>
+            <option value="Maghrib">Maghrib</option>
+            <option value="Isya">Isya</option>
+          </select>
+        </div>
+
+        <!-- Status Kehadiran -->
+        <div>
+          <label class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-1.5">Status Kehadiran:</label>
+          <div class="grid grid-cols-4 gap-1.5 bg-slate-50 p-1 rounded-xl border border-slate-200/80 text-[11px]">
+            <button id="btn-st-tepat" onclick="setAttendanceStatus('Tepat Waktu')" class="py-2 rounded-xl font-extrabold bg-emerald-600 text-white transition shadow-sm text-center">
+              ✅ Tepat
+            </button>
+            <button id="btn-st-masbuq" onclick="setAttendanceStatus('Masbuq')" class="py-2 rounded-xl font-bold text-slate-500 hover:bg-slate-100 transition text-center">
+              ⚠️ Masbuq
+            </button>
+            <button id="btn-st-pulang" onclick="setAttendanceStatus('Izin Pulang')" class="py-2 rounded-xl font-bold text-slate-500 hover:bg-slate-100 transition text-center">
+              🏠 Pulang
+            </button>
+            <button id="btn-st-sakit" onclick="setAttendanceStatus('Sakit')" class="py-2 rounded-xl font-bold text-slate-500 hover:bg-slate-100 transition text-center">
+              💊 Sakit
+            </button>
+          </div>
+        </div>
+
+        <!-- Wadah Kamera -->
+        <div class="relative bg-slate-900 rounded-2xl overflow-hidden min-h-[250px] flex items-center justify-center border-2 border-emerald-100 shadow-inner">
+          <div id="reader" class="w-full flex items-center justify-center"></div>
+          <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center space-y-2 pointer-events-none">
+            <div class="w-14 h-14 rounded-2xl bg-white/10 text-emerald-300 flex items-center justify-center text-2xl">
+              <i class="fa-solid fa-camera"></i>
+            </div>
+            <p class="text-xs text-slate-300 font-semibold">Kamera belum aktif</p>
+            <p class="text-[10px] text-slate-400">Tekan "Mulai Kamera" di bawah</p>
+          </div>
+        </div>
+
+        <!-- Tombol Kamera -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="btn-start-camera" class="w-full py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] text-white rounded-xl text-xs font-extrabold tracking-wide transition shadow-md shadow-emerald-700/20 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-video"></i> Mulai Kamera
+          </button>
+          <button id="btn-stop-camera" disabled class="w-full py-2.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-extrabold tracking-wide transition disabled:opacity-40 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-video-slash"></i> Matikan
+          </button>
+        </div>
       </div>
 
-      <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 shadow-lg space-y-3">
-        <div class="flex items-center justify-between">
-          <label class="text-xs font-semibold text-slate-400">PILIH SESI SHOLAT</label>
-          <select id="prayer-select" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs font-medium text-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+      <!-- Feedback Scan -->
+      <div id="scan-feedback" class="hidden bg-white border-l-4 rounded-2xl p-3.5 shadow-md flex items-center space-x-3">
+        <div id="feedback-icon" class="text-2xl shrink-0">✅</div>
+        <div class="flex-1 min-w-0">
+          <h3 id="feedback-title" class="text-xs font-extrabold leading-tight text-emerald-800">Presensi Berhasil</h3>
+          <p id="feedback-msg" class="text-xs text-slate-600 truncate">Nama Jamaah (ID)</p>
+        </div>
+      </div>
+
+      <!-- Input Manual -->
+      <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm">
+        <h2 class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-keyboard text-emerald-600"></i> Absensi Manual (ID / NIS)
+        </h2>
+        <div class="flex gap-2">
+          <input type="text" id="manual-id-input" placeholder="Ketik ID Santri (mis: 24010078)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+          <button id="btn-manual-submit" class="bg-emerald-700 hover:bg-emerald-800 active:scale-95 px-4 py-2.5 rounded-xl text-xs font-extrabold text-white shadow-sm transition">
+            Absen
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DATABASE JAMAAH ==================== -->
+    <section id="tab-jamaah" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-800">Database Jamaah</h2>
+            <p class="text-[11px] text-slate-400">Tersinkron dari Google Sheets</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <a href="./cetak.html" class="px-3 py-1.5 text-[11px] bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl shadow-xs flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-print"></i> Cetak Kartu
+            </a>
+            <span id="jamaah-count" class="text-[11px] text-emerald-800 font-extrabold bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-xl">0 Orang</span>
+          </div>
+        </div>
+
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+          </span>
+          <input type="text" id="jamaah-search-input" placeholder="Cari nama atau ID santri..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+        </div>
+      </div>
+
+      <!-- Preview Kartu QR Digital -->
+      <div id="qr-preview-box" class="hidden bg-white rounded-2xl p-5 border-2 border-emerald-500 text-center space-y-3 shadow-lg">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">Kartu Digital Santri</span>
+          <h3 id="card-preview-name" class="font-extrabold text-base text-slate-800 mt-1.5">-</h3>
+          <p id="card-preview-role" class="text-xs text-slate-500 font-medium">Kategori</p>
+        </div>
+        <div id="qrcode-container" class="bg-white p-3 rounded-2xl inline-block mx-auto border border-slate-200 shadow-xs"></div>
+        <p id="card-preview-id" class="text-xs font-mono font-extrabold text-emerald-700">ID: -</p>
+        
+        <div class="pt-1 flex justify-center">
+          <button id="btn-close-preview" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 transition">
+            Tutup Pratinjau
+          </button>
+        </div>
+      </div>
+
+      <!-- Daftar Jamaah -->
+      <div class="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm">
+        <div id="jamaah-list" class="space-y-2 max-h-[60vh] overflow-y-auto pr-0.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: REKAP & LAPORAN ==================== -->
+    <section id="tab-rekap" class="hidden space-y-4">
+      
+      <!-- Pemilih Mode Periode -->
+      <div class="bg-white p-1.5 rounded-2xl border border-emerald-100 shadow-xs flex gap-1.5 text-xs">
+        <button id="btn-p-today" onclick="switchPeriod('today')" class="flex-1 py-2 rounded-xl font-extrabold bg-emerald-700 text-white transition shadow-xs">
+          Rekap Harian
+        </button>
+        <button id="btn-p-range" onclick="switchPeriod('range')" class="flex-1 py-2 rounded-xl font-bold text-slate-500 hover:bg-emerald-50 transition">
+          Rentang Tanggal
+        </button>
+      </div>
+
+      <!-- Pemilih Tanggal Rentang -->
+      <div id="range-picker-container" class="hidden bg-white p-4 rounded-2xl border border-emerald-100 shadow-sm space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10px] font-extrabold text-slate-500 block mb-1">DARI TANGGAL:</label>
+            <input type="date" id="range-start-date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="text-[10px] font-extrabold text-slate-500 block mb-1">SAMPAI TANGGAL:</label>
+            <input type="date" id="range-end-date" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+        </div>
+        <button onclick="renderRekapView()" class="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold rounded-xl text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-magnifying-glass"></i> Tampilkan Rekap Rentang
+        </button>
+      </div>
+
+      <!-- 4 Kartu Angka Statistik -->
+      <div id="stats-grid-container" class="grid grid-cols-4 gap-2">
+        <div id="card-stat-session" class="bg-amber-50 border border-amber-200 p-2.5 rounded-2xl text-center shadow-2xs">
+          <span id="label-stat-session" class="text-[10px] text-amber-800 font-bold block truncate">Hadir Subuh</span>
+          <p id="session-present-count" class="text-base font-extrabold text-amber-700 mt-0.5">0</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-2xl text-center shadow-2xs">
+          <span id="label-stat-1" class="text-[10px] text-emerald-700 font-bold block truncate">Total Hadir</span>
+          <p id="today-count" class="text-base font-extrabold text-emerald-800 mt-0.5">0</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 p-2.5 rounded-2xl text-center shadow-2xs">
+          <span id="label-stat-2" class="text-[10px] text-rose-700 font-bold block truncate">Total Alfa</span>
+          <p id="absent-count" class="text-base font-extrabold text-rose-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 p-2.5 rounded-2xl text-center shadow-2xs">
+          <span id="label-stat-3" class="text-[10px] text-sky-700 font-bold block truncate">Target/Anak</span>
+          <p id="total-registered-count" class="text-base font-extrabold text-sky-800 mt-0.5">5 Sesi</p>
+        </div>
+      </div>
+
+      <!-- Pencarian & Tombol Alfa Massal -->
+      <div class="bg-white rounded-2xl p-3 border border-emerald-100 shadow-sm flex gap-2">
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+            <i class="fa-solid fa-magnifying-glass text-[11px]"></i>
+          </span>
+          <input type="text" id="rekap-search-input" placeholder="Cari nama / ID..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-2.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+        <button id="btn-save-alfa-sheet" onclick="saveAlfaToSpreadsheet()" title="Simpan santri belum hadir menjadi baris Alfa di Spreadsheet" class="px-3 py-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-extrabold rounded-xl text-[11px] shadow-xs transition shrink-0 flex items-center gap-1.5">
+          <i class="fa-solid fa-user-xmark"></i> Catat Alfa
+        </button>
+      </div>
+
+      <!-- Baris Filter & Daftar Rekap -->
+      <div class="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between pb-2.5 border-b border-slate-100 gap-2">
+          
+          <!-- Filter Kategori Santri -->
+          <div id="daily-filter-tabs" class="flex flex-wrap gap-1.5">
+            <button id="filter-btn-current-prayer" onclick="setDailyFilter('current_prayer')" class="px-2.5 py-1.5 text-[11px] font-extrabold rounded-lg bg-amber-500 text-white shadow-xs flex items-center gap-1">
+              ⏳ <span id="label-active-prayer-filter">Sesi Sekarang</span>
+            </button>
+            <button id="filter-btn-has-alfa" onclick="setDailyFilter('alfa')" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              Ada Alfa
+            </button>
+            <button id="filter-btn-all-daily" onclick="setDailyFilter('all')" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+              Semua
+            </button>
+          </div>
+
+          <!-- Navigasi Tanggal Cepat -->
+          <div id="date-stepper-box" class="flex items-center justify-center gap-1 bg-emerald-50 px-2 py-1 rounded-xl border border-emerald-200">
+            <button onclick="changeViewDate(-1)" title="Hari Sebelumnya" class="w-6 h-6 rounded-lg hover:bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center transition">
+              <i class="fa-solid fa-chevron-left text-[10px]"></i>
+            </button>
+            <span id="display-view-date-label" class="text-[11px] font-extrabold text-emerald-800 px-1.5 truncate select-none">
+              Hari Ini
+            </span>
+            <button id="btn-next-date" onclick="changeViewDate(1)" title="Hari Berikutnya" class="w-6 h-6 rounded-lg hover:bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center transition disabled:opacity-30 disabled:pointer-events-none">
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </button>
+          </div>
+
+          <div id="periodic-header-title" class="hidden text-xs font-extrabold text-emerald-800 truncate">
+            Rekap Rentang Tanggal
+          </div>
+          
+        </div>
+
+        <div id="rekap-display-list" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-0.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL PENGATURAN JADWAL SHOLAT -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-emerald-100 rounded-3xl p-5 w-full max-w-sm space-y-4 shadow-2xl">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-clock text-emerald-600"></i> Pengaturan Jadwal Sholat
+          </h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Atur jam pergantian sesi sholat otomatis</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2 text-xs max-h-80 overflow-y-auto pr-0.5">
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-2">
+          <span class="font-extrabold text-emerald-800 w-16">Subuh</span>
+          <div class="flex items-center gap-1.5">
+            <input type="time" id="set-subuh-start" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 font-mono font-bold text-xs">
+            <span class="text-slate-400">-</span>
+            <input type="time" id="set-subuh-end" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 font-mono font-bold text-xs">
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-2">
+          <span class="font-extrabold text-emerald-800 w-16">Dzuhur</span>
+          <div class="flex items-center gap-1.5">
+            <input type="time" id="set-dzuhur-start" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 font-mono font-bold text-xs">
+            <span class="text-slate-400">-</span>
+            <input type="time" id="set-dzuhur-end" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 font-mono font-bold text-xs">
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-2">
+          <span class="font-extrabold text-emerald-800 w-16">Ashar</span>
+          <div class="flex items-center gap-1.5">
+            <input type="time" id="set-ashar-start" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 font-mono font-bold text-xs">
+            <span class="text-slate-400">-</span>
+            <input type="time" id="set-ashar-end" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 font-mono font-bold text-xs">
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-2">
+          <span class="font-extrabold text-emerald-800 w-16">Maghrib</span>
+          <div class="flex items-center gap-1.5">
+            <input type="time" id="set-maghrib-start" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 font-mono font-bold text-xs">
+            <span class="text-slate-400">-</span>
+            <input type="time" id="set-maghrib-end" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 font-mono font-bold text-xs">
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between gap-2">
+          <span class="font-extrabold text-emerald-800 w-16">Isya</span>
+          <div class="flex items-center gap-1.5">
+            <input type="time" id="set-isya-start" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 font-mono font-bold text-xs">
+            <span class="text-slate-400">-</span>
+            <input type="time" id="set-isya-end" class="bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-800 font-mono font-bold text-xs">
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
+        <button onclick="resetPrayerSchedule()" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-xl text-[11px] font-bold transition">
+          Reset Default
+        </button>
+        <div class="flex gap-1.5">
+          <button onclick="closeSettingsModal()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+            Batal
+          </button>
+          <button onclick="savePrayerSchedule()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-extrabold shadow-sm transition">
+            Simpan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KOREKSI STATUS SANTRI -->
+  <div id="modal-edit-status" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-emerald-100 rounded-3xl p-5 w-full max-w-sm space-y-4 shadow-2xl">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-amber-600"></i> Koreksi Status Santri
+          </h3>
+          <p id="edit-modal-subtitle" class="text-[11px] text-slate-500 font-medium mt-0.5">Nama Santri</p>
+        </div>
+        <button onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Sholat:</label>
+          <select id="edit-select-prayer" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
             <option value="Subuh">Subuh</option>
             <option value="Dzuhur">Dzuhur</option>
             <option value="Ashar">Ashar</option>
@@ -90,338 +414,47 @@
         </div>
 
         <div>
-          <label class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Status Kehadiran Santri:</label>
-          <div class="grid grid-cols-4 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-700 text-[11px]">
-            <button id="btn-st-tepat" onclick="setAttendanceStatus('Tepat Waktu')" class="py-1.5 rounded-lg font-bold bg-emerald-600 text-white transition shadow text-center">
-              ✅ Tepat
-            </button>
-            <button id="btn-st-masbuq" onclick="setAttendanceStatus('Masbuq')" class="py-1.5 rounded-lg font-semibold text-slate-400 hover:text-amber-300 transition text-center">
-              ⚠️ Masbuq
-            </button>
-            <button id="btn-st-pulang" onclick="setAttendanceStatus('Izin Pulang')" class="py-1.5 rounded-lg font-semibold text-slate-400 hover:text-blue-300 transition text-center">
-              🏠 Pulang
-            </button>
-            <button id="btn-st-sakit" onclick="setAttendanceStatus('Sakit')" class="py-1.5 rounded-lg font-semibold text-slate-400 hover:text-purple-300 transition text-center">
-              💊 Sakit
-            </button>
-          </div>
-        </div>
-
-        <!-- Wadah Kamera (Terkunci Tengah) -->
-        <div class="relative bg-slate-950 rounded-2xl overflow-hidden min-h-[260px] flex items-center justify-center border border-slate-700">
-          <div id="reader" class="w-full flex items-center justify-center"></div>
-          <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center space-y-2 pointer-events-none">
-            <div class="text-4xl">📷</div>
-            <p class="text-xs text-slate-400 font-medium">Kamera dinonaktifkan</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-start-camera" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 rounded-xl text-xs font-semibold tracking-wide transition shadow">
-            Mulai Kamera
-          </button>
-          <button id="btn-stop-camera" disabled class="w-full py-2.5 px-3 bg-slate-700 text-slate-400 rounded-xl text-xs font-semibold tracking-wide transition disabled:opacity-50">
-            Matikan
-          </button>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Status Baru:</label>
+          <select id="edit-select-status" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-extrabold text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="Tepat Waktu">✅ Tepat Waktu</option>
+            <option value="Masbuq">⚠️ Masbuq</option>
+            <option value="Izin Pulang">🏠 Izin Pulang</option>
+            <option value="Sakit">💊 Sakit</option>
+            <option value="Alfa">❌ Alfa</option>
+          </select>
         </div>
       </div>
 
-      <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700">
-        <h2 class="text-xs font-semibold text-slate-400 mb-2">ABSENSI MANUAL / ID</h2>
-        <div class="flex space-x-2">
-          <input type="text" id="manual-id-input" placeholder="Ketik ID Santri (mis: 24010078)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emerald-500 text-slate-100">
-          <button id="btn-manual-submit" class="bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-800 px-4 py-2 rounded-xl text-xs font-semibold text-white">
-            Absen
-          </button>
-        </div>
-      </div>
-
-      <div id="scan-feedback" class="hidden bg-slate-800 border-l-4 rounded-xl p-3 shadow-lg flex items-center space-x-3">
-        <div id="feedback-icon" class="text-2xl">✅</div>
-        <div class="flex-1">
-          <h3 id="feedback-title" class="text-xs font-bold leading-tight">Presensi Berhasil</h3>
-          <p id="feedback-msg" class="text-xs text-slate-400">Nama Jamaah (ID)</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Tab 2: Jamaah (Dengan Pencarian Instan) -->
-    <section id="tab-jamaah" class="hidden space-y-4">
-      <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-bold text-slate-200">Database Jamaah</h2>
-            <p class="text-[11px] text-slate-400">Tersinkron dari Google Sheets</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <a href="./cetak.html" class="px-2.5 py-1 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg shadow flex items-center gap-1 transition">
-              🖨️ Cetak Kartu
-            </a>
-            <span id="jamaah-count" class="text-xs text-emerald-400 font-bold bg-slate-900 px-2 py-1 rounded-lg">0 Orang</span>
-          </div>
-        </div>
-
-        <div>
-          <input type="text" id="jamaah-search-input" placeholder="🔍 Cari nama atau ID santri..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500">
-        </div>
-      </div>
-
-      <div id="qr-preview-box" class="hidden bg-slate-800 rounded-2xl p-4 border border-emerald-500 text-center space-y-3 shadow-xl">
-        <h3 id="card-preview-name" class="font-bold text-sm text-emerald-400">Kartu Digital</h3>
-        <p id="card-preview-role" class="text-xs text-slate-400">Kategori</p>
-        <div id="qrcode-container" class="bg-white p-3 rounded-xl inline-block mx-auto shadow-inner"></div>
-        <p id="card-preview-id" class="text-xs font-mono font-bold text-slate-300">ID: -</p>
-        
-        <div class="pt-2 flex justify-center items-center gap-2">
-          <button id="btn-close-preview" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs text-slate-300">
-            Tutup
-          </button>
-        </div>
-      </div>
-
-      <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 space-y-3">
-        <div id="jamaah-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
-      </div>
-    </section>
-
-    <!-- Tab 3: Rekap, Edit Status & Laporan PDF -->
-    <section id="tab-rekap" class="hidden space-y-4">
-      
-      <!-- Pemilih Mode Periode -->
-      <div class="bg-slate-800 p-1.5 rounded-2xl border border-slate-700 flex gap-1.5 text-xs">
-        <button id="btn-p-today" onclick="switchPeriod('today')" class="flex-1 py-2 rounded-xl font-bold bg-emerald-600 text-white transition shadow">
-          Rekap Harian
-        </button>
-        <button id="btn-p-range" onclick="switchPeriod('range')" class="flex-1 py-2 rounded-xl font-semibold bg-slate-900 text-slate-400 hover:text-white transition">
-          Pilih Rentang Tanggal
-        </button>
-      </div>
-
-      <!-- Pemilih Tanggal Rentang -->
-      <div id="range-picker-container" class="hidden bg-slate-800 p-3 rounded-2xl border border-slate-700 space-y-2 text-xs">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-[10px] font-semibold text-slate-400 block mb-1">DARI TANGGAL:</label>
-            <input type="date" id="range-start-date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-emerald-400 font-bold focus:outline-none focus:border-emerald-500">
-          </div>
-          <div>
-            <label class="text-[10px] font-semibold text-slate-400 block mb-1">SAMPAI TANGGAL:</label>
-            <input type="date" id="range-end-date" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-emerald-400 font-bold focus:outline-none focus:border-emerald-500">
-          </div>
-        </div>
-        <button onclick="renderRekapView()" class="w-full py-1.5 bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-800 text-white font-bold rounded-xl text-xs transition">
-          🔍 Tampilkan Rekap Rentang
-        </button>
-      </div>
-
-      <!-- 4 Kartu Angka Statistik (Termasuk Hadir Sesi Aktif) -->
-      <div id="stats-grid-container" class="grid grid-cols-4 gap-1.5">
-        <div id="card-stat-session" class="bg-slate-800 border border-amber-600/50 p-2 rounded-2xl text-center">
-          <span id="label-stat-session" class="text-[10px] text-amber-300 font-semibold block truncate">Hadir Subuh</span>
-          <p id="session-present-count" class="text-base font-bold text-amber-400 mt-0.5">0</p>
-        </div>
-        <div class="bg-slate-800 border border-slate-700 p-2 rounded-2xl text-center">
-          <span id="label-stat-1" class="text-[10px] text-slate-400 block truncate">Total Hadir</span>
-          <p id="today-count" class="text-base font-bold text-emerald-400 mt-0.5">0</p>
-        </div>
-        <div class="bg-slate-800 border border-slate-700 p-2 rounded-2xl text-center">
-          <span id="label-stat-2" class="text-[10px] text-slate-400 block truncate">Total Alfa</span>
-          <p id="absent-count" class="text-base font-bold text-rose-400 mt-0.5">0</p>
-        </div>
-        <div class="bg-slate-800 border border-slate-700 p-2 rounded-2xl text-center">
-          <span id="label-stat-3" class="text-[10px] text-slate-400 block truncate">Target/Anak</span>
-          <p id="total-registered-count" class="text-base font-bold text-sky-300 mt-0.5">5 Sesi</p>
-        </div>
-      </div>
-
-      <!-- Fitur Pencarian & Tombol Alfa Massal -->
-      <div class="bg-slate-800 rounded-2xl p-2.5 border border-slate-700 flex gap-2">
-        <input type="text" id="rekap-search-input" placeholder="🔍 Cari nama atau ID santri..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500">
-        <button id="btn-save-alfa-sheet" onclick="saveAlfaToSpreadsheet()" title="Simpan santri belum hadir menjadi baris Alfa di Spreadsheet" class="px-3 py-1.5 bg-rose-700 hover:bg-rose-600 active:bg-rose-800 text-white font-bold rounded-xl text-[11px] transition shrink-0 flex items-center gap-1">
-          📥 Catat Alfa Sesi Ini
-        </button>
-      </div>
-
-      <!-- Baris Filter & Navigasi Tanggal Cepat -->
-      <div class="bg-slate-800 rounded-2xl p-3 border border-slate-700 space-y-3">
-        <div class="flex items-center justify-between pb-2 border-b border-slate-700/60 gap-1.5">
-          
-          <!-- Kiri: Filter Kategori Santri -->
-          <div id="daily-filter-tabs" class="flex space-x-1 shrink-0">
-            <button id="filter-btn-current-prayer" onclick="setDailyFilter('current_prayer')" class="px-2 py-1 text-[11px] font-semibold rounded-lg bg-amber-600 text-white shadow flex items-center gap-1">
-              ⏳ <span id="label-active-prayer-filter">Sesi Sekarang</span>
-            </button>
-            <button id="filter-btn-has-alfa" onclick="setDailyFilter('alfa')" class="px-2 py-1 text-[11px] font-medium rounded-lg bg-slate-700 text-slate-300 hover:text-white">
-              Ada Alfa
-            </button>
-            <button id="filter-btn-all-daily" onclick="setDailyFilter('all')" class="px-2 py-1 text-[11px] font-medium rounded-lg bg-slate-700 text-slate-300 hover:text-white">
-              Semua
-            </button>
-          </div>
-
-          <!-- Tengah: Tombol Geser Tanggal (Kemarin ◀ Tanggal ▶ Besok) -->
-          <div id="date-stepper-box" class="flex items-center justify-center gap-1 bg-slate-900/90 px-2 py-0.5 rounded-xl border border-slate-700">
-            <button onclick="changeViewDate(-1)" title="Hari Sebelumnya" class="p-1 hover:text-emerald-400 text-slate-300 font-bold text-xs transition">
-              ◀
-            </button>
-            <span id="display-view-date-label" class="text-[11px] font-bold text-emerald-300 px-1 truncate select-none">
-              Hari Ini
-            </span>
-            <button id="btn-next-date" onclick="changeViewDate(1)" title="Hari Berikutnya" class="p-1 hover:text-emerald-400 text-slate-300 font-bold text-xs transition disabled:opacity-30 disabled:pointer-events-none">
-              ▶
-            </button>
-          </div>
-
-          <div id="periodic-header-title" class="hidden text-xs font-bold text-amber-400 truncate">
-            Rekap Rentang Tanggal
-          </div>
-          
-        </div>
-
-        <div id="rekap-display-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Modal Pengaturan Jadwal Sholat -->
-  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 w-full max-w-sm space-y-3 shadow-2xl">
-      <div class="border-b border-slate-700/60 pb-2 flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-            <span>⚙️</span> Pengaturan Jadwal Sholat
-          </h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">Atur jam pergantian sesi sholat otomatis</p>
-        </div>
-        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
-      </div>
-
-      <div class="space-y-2 text-xs max-h-80 overflow-y-auto pr-1">
-        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-700/80 flex items-center justify-between gap-2">
-          <span class="font-bold text-emerald-400 w-16">Subuh</span>
-          <div class="flex items-center gap-1.5">
-            <input type="time" id="set-subuh-start" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-mono text-xs">
-            <span class="text-slate-500">-</span>
-            <input type="time" id="set-subuh-end" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-mono text-xs">
-          </div>
-        </div>
-
-        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-700/80 flex items-center justify-between gap-2">
-          <span class="font-bold text-emerald-400 w-16">Dzuhur</span>
-          <div class="flex items-center gap-1.5">
-            <input type="time" id="set-dzuhur-start" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-mono text-xs">
-            <span class="text-slate-500">-</span>
-            <input type="time" id="set-dzuhur-end" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-mono text-xs">
-          </div>
-        </div>
-
-        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-700/80 flex items-center justify-between gap-2">
-          <span class="font-bold text-emerald-400 w-16">Ashar</span>
-          <div class="flex items-center gap-1.5">
-            <input type="time" id="set-ashar-start" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-mono text-xs">
-            <span class="text-slate-500">-</span>
-            <input type="time" id="set-ashar-end" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-mono text-xs">
-          </div>
-        </div>
-
-        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-700/80 flex items-center justify-between gap-2">
-          <span class="font-bold text-emerald-400 w-16">Maghrib</span>
-          <div class="flex items-center gap-1.5">
-            <input type="time" id="set-maghrib-start" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-mono text-xs">
-            <span class="text-slate-500">-</span>
-            <input type="time" id="set-maghrib-end" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-mono text-xs">
-          </div>
-        </div>
-
-        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-700/80 flex items-center justify-between gap-2">
-          <span class="font-bold text-emerald-400 w-16">Isya</span>
-          <div class="flex items-center gap-1.5">
-            <input type="time" id="set-isya-start" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-mono text-xs">
-            <span class="text-slate-500">-</span>
-            <input type="time" id="set-isya-end" class="bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-slate-100 font-mono text-xs">
-          </div>
-        </div>
-      </div>
-
-      <div class="pt-2 flex items-center justify-between gap-2 border-t border-slate-700/60">
-        <button onclick="resetPrayerSchedule()" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-amber-300 rounded-xl text-[11px] font-semibold">
-          Reset Default
-        </button>
-        <div class="flex gap-1.5">
-          <button onclick="closeSettingsModal()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-xl text-xs font-medium">
-            Batal
-          </button>
-          <button onclick="savePrayerSchedule()" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow">
-            Simpan
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal Edit Status Laporan (Koreksi Status) -->
-  <div id="modal-edit-status" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 w-full max-w-sm space-y-3 shadow-2xl">
-      <div class="border-b border-slate-700/60 pb-2">
-        <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
-          <span>✏️</span> Koreksi Status Santri
-        </h3>
-        <p id="edit-modal-subtitle" class="text-[11px] text-slate-400 mt-0.5">Nama Santri</p>
-      </div>
-
-      <div class="space-y-2">
-        <label class="text-xs font-semibold text-slate-300">Pilih Sholat:</label>
-        <select id="edit-select-prayer" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-emerald-400 focus:outline-none focus:border-emerald-500">
-          <option value="Subuh">Subuh</option>
-          <option value="Dzuhur">Dzuhur</option>
-          <option value="Ashar">Ashar</option>
-          <option value="Maghrib">Maghrib</option>
-          <option value="Isya">Isya</option>
-        </select>
-      </div>
-
-      <div class="space-y-2">
-        <label class="text-xs font-semibold text-slate-300">Pilih Status Baru:</label>
-        <select id="edit-select-status" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-emerald-400 focus:outline-none focus:border-emerald-500">
-          <option value="Tepat Waktu">✅ Tepat Waktu</option>
-          <option value="Masbuq">⚠️ Masbuq</option>
-          <option value="Izin Pulang">🏠 Izin Pulang</option>
-          <option value="Sakit">💊 Sakit</option>
-          <option value="Alfa">❌ Alfa</option>
-        </select>
-      </div>
-
-      <div class="pt-2 flex justify-end gap-2">
-        <button onclick="closeEditModal()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-300 rounded-xl text-xs font-medium">
+      <div class="pt-1 flex gap-2">
+        <button onclick="closeEditModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
           Batal
         </button>
-        <button onclick="submitStatusCorrection()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow">
+        <button onclick="submitStatusCorrection()" class="flex-2 w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-extrabold shadow-sm transition">
           Simpan Koreksi
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Bottom Navigation -->
-  <nav class="fixed bottom-0 inset-x-0 bg-slate-900 border-t border-slate-800 z-40 max-w-md mx-auto">
-    <div class="grid grid-cols-3 py-2 text-center text-xs">
-      <button data-tab="tab-scan" class="nav-btn text-emerald-400 flex flex-col items-center space-y-1">
-        <span class="text-lg">📷</span>
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-emerald-100 shadow-lg z-40 max-w-md mx-auto">
+    <div class="grid grid-cols-3 py-2 text-center text-[11px]">
+      <button data-tab="tab-scan" class="nav-btn text-emerald-700 font-extrabold flex flex-col items-center gap-1 py-1 transition">
+        <i class="fa-solid fa-qrcode text-base"></i>
         <span>Scan</span>
       </button>
-      <button data-tab="tab-jamaah" class="nav-btn text-slate-400 flex flex-col items-center space-y-1">
-        <span class="text-lg">👥</span>
+      <button data-tab="tab-jamaah" class="nav-btn text-slate-400 font-semibold flex flex-col items-center gap-1 py-1 transition">
+        <i class="fa-solid fa-users text-base"></i>
         <span>Jamaah</span>
       </button>
-      <button data-tab="tab-rekap" class="nav-btn text-slate-400 flex flex-col items-center space-y-1">
-        <span class="text-lg">📊</span>
+      <button data-tab="tab-rekap" class="nav-btn text-slate-400 font-semibold flex flex-col items-center gap-1 py-1 transition">
+        <i class="fa-solid fa-chart-column text-base"></i>
         <span>Rekap</span>
       </button>
     </div>
   </nav>
 
-  <script>
+<script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyszfOTv1q99BRO8skYi5ueiN16wmogFbTZEYjop4nIMGOGi_AtXfngea_ojoNjwBTU/exec";
     let html5QrCode = null;
     let isScanning = false;
@@ -637,17 +670,17 @@
       const btnSakit = document.getElementById('btn-st-sakit');
 
       [btnTepat, btnMasbuq, btnPulang, btnSakit].forEach(b => {
-        b.className = 'py-1.5 rounded-lg font-semibold text-slate-400 hover:text-white transition text-center';
+        b.className = 'py-2 rounded-xl font-bold text-slate-500 hover:bg-slate-100 transition text-center';
       });
 
       if (status === 'Tepat Waktu') {
-        btnTepat.className = 'py-1.5 rounded-lg font-bold bg-emerald-600 text-white transition shadow text-center';
+        btnTepat.className = 'py-2 rounded-xl font-extrabold bg-emerald-600 text-white transition shadow-sm text-center';
       } else if (status === 'Masbuq') {
-        btnMasbuq.className = 'py-1.5 rounded-lg font-bold bg-amber-600 text-white transition shadow text-center';
+        btnMasbuq.className = 'py-2 rounded-xl font-extrabold bg-amber-500 text-white transition shadow-sm text-center';
       } else if (status === 'Izin Pulang') {
-        btnPulang.className = 'py-1.5 rounded-lg font-bold bg-blue-600 text-white transition shadow text-center';
+        btnPulang.className = 'py-2 rounded-xl font-extrabold bg-blue-600 text-white transition shadow-sm text-center';
       } else if (status === 'Sakit') {
-        btnSakit.className = 'py-1.5 rounded-lg font-bold bg-purple-600 text-white transition shadow text-center';
+        btnSakit.className = 'py-2 rounded-xl font-extrabold bg-purple-600 text-white transition shadow-sm text-center';
       }
     };
 
@@ -659,15 +692,15 @@
       const btnAll = document.getElementById('filter-btn-all-daily');
 
       [btnCurrent, btnAlfa, btnAll].forEach(b => {
-        if (b) b.className = 'px-2 py-1 text-[11px] font-medium rounded-lg bg-slate-700 text-slate-300 hover:text-white';
+        if (b) b.className = 'px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
       });
 
       if (filter === 'current_prayer') {
-        if (btnCurrent) btnCurrent.className = 'px-2 py-1 text-[11px] font-semibold rounded-lg bg-amber-600 text-white shadow flex items-center gap-1';
+        if (btnCurrent) btnCurrent.className = 'px-2.5 py-1.5 text-[11px] font-extrabold rounded-lg bg-amber-500 text-white shadow-xs flex items-center gap-1';
       } else if (filter === 'alfa') {
-        if (btnAlfa) btnAlfa.className = 'px-2 py-1 text-[11px] font-semibold rounded-lg bg-rose-600 text-white shadow';
+        if (btnAlfa) btnAlfa.className = 'px-2.5 py-1.5 text-[11px] font-extrabold rounded-lg bg-rose-600 text-white shadow-xs';
       } else if (filter === 'all') {
-        if (btnAll) btnAll.className = 'px-2 py-1 text-[11px] font-semibold rounded-lg bg-emerald-600 text-white shadow';
+        if (btnAll) btnAll.className = 'px-2.5 py-1.5 text-[11px] font-extrabold rounded-lg bg-emerald-700 text-white shadow-xs';
       }
 
       renderRekapView();
@@ -873,28 +906,28 @@
       const titleEl = document.getElementById('feedback-title');
       const msgEl = document.getElementById('feedback-msg');
 
-      box.classList.remove('hidden', 'border-emerald-500', 'border-amber-500', 'border-blue-500', 'border-purple-500', 'border-rose-500', 'bg-emerald-950/40', 'bg-amber-950/40', 'bg-blue-950/40', 'bg-purple-950/40', 'bg-rose-950/40');
+      box.classList.remove('hidden', 'border-emerald-500', 'border-amber-500', 'border-blue-500', 'border-purple-500', 'border-rose-500', 'bg-emerald-50', 'bg-amber-50', 'bg-blue-50', 'bg-purple-50', 'bg-rose-50');
       
       if (type === 'success') {
-        box.classList.add('border-emerald-500', 'bg-emerald-950/40');
+        box.classList.add('border-emerald-500', 'bg-emerald-50');
         icon.textContent = '✅';
-        titleEl.className = 'text-xs font-bold text-emerald-400';
+        titleEl.className = 'text-xs font-extrabold text-emerald-800';
       } else if (type === 'masbuq') {
-        box.classList.add('border-amber-500', 'bg-amber-950/40');
+        box.classList.add('border-amber-500', 'bg-amber-50');
         icon.textContent = '⚠️';
-        titleEl.className = 'text-xs font-bold text-amber-400';
+        titleEl.className = 'text-xs font-extrabold text-amber-800';
       } else if (type === 'pulang') {
-        box.classList.add('border-blue-500', 'bg-blue-950/40');
+        box.classList.add('border-blue-500', 'bg-blue-50');
         icon.textContent = '🏠';
-        titleEl.className = 'text-xs font-bold text-blue-400';
+        titleEl.className = 'text-xs font-extrabold text-blue-800';
       } else if (type === 'sakit') {
-        box.classList.add('border-purple-500', 'bg-purple-950/40');
+        box.classList.add('border-purple-500', 'bg-purple-50');
         icon.textContent = '💊';
-        titleEl.className = 'text-xs font-bold text-purple-400';
+        titleEl.className = 'text-xs font-extrabold text-purple-800';
       } else {
-        box.classList.add('border-rose-500', 'bg-rose-950/40');
+        box.classList.add('border-rose-500', 'bg-rose-50');
         icon.textContent = '❌';
-        titleEl.className = 'text-xs font-bold text-rose-400';
+        titleEl.className = 'text-xs font-extrabold text-rose-700';
       }
 
       titleEl.textContent = title;
@@ -970,11 +1003,11 @@
         tabs[target].classList.remove('hidden');
 
         navBtns.forEach(b => {
-          b.classList.remove('text-emerald-400');
-          b.classList.add('text-slate-400');
+          b.classList.remove('text-emerald-700', 'font-extrabold');
+          b.classList.add('text-slate-400', 'font-semibold');
         });
-        btn.classList.add('text-emerald-400');
-        btn.classList.remove('text-slate-400');
+        btn.classList.add('text-emerald-700', 'font-extrabold');
+        btn.classList.remove('text-slate-400', 'font-semibold');
 
         if (target === 'tab-jamaah') renderJamaahList();
         if (target === 'tab-rekap') {
@@ -1030,13 +1063,13 @@
 
       list.forEach(j => {
         const div = document.createElement('div');
-        div.className = 'flex items-center justify-between p-2.5 bg-slate-900 rounded-xl border border-slate-700/60 text-xs';
+        div.className = 'flex items-center justify-between p-3 bg-slate-50 hover:bg-emerald-50/50 rounded-xl border border-slate-200/80 text-xs transition';
         div.innerHTML = `
           <div>
-            <p class="font-bold text-slate-200">${j.name}</p>
-            <p class="text-slate-400 font-mono text-[11px]">${j.id} • ${j.category}</p>
+            <p class="font-extrabold text-slate-800">${j.name}</p>
+            <p class="text-slate-500 font-mono text-[11px]">${j.id} • ${j.category}</p>
           </div>
-          <button onclick="showQrCard('${j.id}', '${j.name}', '${j.category}')" class="px-2.5 py-1 bg-emerald-950 text-emerald-400 border border-emerald-700 hover:bg-emerald-900 rounded-lg text-[11px] font-semibold transition">
+          <button onclick="showQrCard('${j.id}', '${j.name}', '${j.category}')" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 rounded-lg text-[11px] font-bold transition">
             QR
           </button>
         `;
@@ -1058,11 +1091,11 @@
       const cardSession = document.getElementById('card-stat-session');
 
       [btnToday, btnRange].forEach(b => {
-        b.className = 'flex-1 py-2 rounded-xl font-semibold bg-slate-900 text-slate-400 hover:text-white transition';
+        b.className = 'flex-1 py-2 rounded-xl font-bold text-slate-500 hover:bg-emerald-50 transition';
       });
 
       if (period === 'today') {
-        btnToday.className = 'flex-1 py-2 rounded-xl font-bold bg-emerald-600 text-white transition shadow';
+        btnToday.className = 'flex-1 py-2 rounded-xl font-extrabold bg-emerald-700 text-white transition shadow-xs';
         rangeContainer.classList.add('hidden');
         document.getElementById('daily-filter-tabs').classList.remove('hidden');
         dateStepper.classList.remove('hidden');
@@ -1074,7 +1107,7 @@
         document.getElementById('label-stat-2').textContent = 'Total Alfa';
         document.getElementById('label-stat-3').textContent = 'Target/Anak';
       } else {
-        btnRange.className = 'flex-1 py-2 rounded-xl font-bold bg-emerald-600 text-white transition shadow';
+        btnRange.className = 'flex-1 py-2 rounded-xl font-extrabold bg-emerald-700 text-white transition shadow-xs';
         rangeContainer.classList.remove('hidden');
         document.getElementById('daily-filter-tabs').classList.add('hidden');
         dateStepper.classList.add('hidden');
@@ -1107,18 +1140,18 @@
 
     function getPrayerBadge(prayerName, status) {
       if (!status || status === 'Belum Ada' || status === 'Alfa') {
-        return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-950 text-rose-300 border border-rose-800">${prayerName}: ❌</span>`;
+        return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-200">${prayerName}: ❌</span>`;
       }
       if (status === 'Masbuq') {
-        return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-950 text-amber-300 border border-amber-700">${prayerName}: ⚠️</span>`;
+        return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200">${prayerName}: ⚠️</span>`;
       }
       if (status === 'Izin Pulang') {
-        return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-950 text-blue-300 border border-blue-700">${prayerName}: 🏠</span>`;
+        return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200">${prayerName}: 🏠</span>`;
       }
       if (status === 'Sakit') {
-        return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-950 text-purple-300 border border-purple-700">${prayerName}: 💊</span>`;
+        return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-50 text-purple-700 border border-purple-200">${prayerName}: 💊</span>`;
       }
-      return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">${prayerName}: ✅</span>`;
+      return `<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${prayerName}: ✅</span>`;
     }
 
     // Modal Koreksi
@@ -1608,29 +1641,29 @@
         document.getElementById('total-registered-count').textContent = '5 Sesi';
 
         if (dailyAnalysis.length === 0) {
-          container.innerHTML = `<p class="text-xs text-emerald-400 py-6 text-center font-bold">🎉 Tidak ada santri yang sesuai kriteria.</p>`;
+          container.innerHTML = `<p class="text-xs text-emerald-700 py-6 text-center font-bold">🎉 Tidak ada santri yang sesuai kriteria.</p>`;
           return;
         }
 
         dailyAnalysis.forEach((j, idx) => {
           const hasAlfa = j.alfaCount > 0;
           container.innerHTML += `
-            <div class="p-2.5 bg-slate-900 rounded-xl border ${hasAlfa ? 'border-rose-900/40' : 'border-slate-700/60'} text-xs space-y-1.5">
+            <div class="p-3 bg-slate-50/80 rounded-xl border ${hasAlfa ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200'} text-xs space-y-2">
               <div class="flex items-center justify-between">
                 <div>
-                  <p class="font-bold ${hasAlfa ? 'text-rose-300' : 'text-slate-200'}">${idx + 1}. ${j.name}</p>
-                  <p class="text-slate-400 font-mono text-[10px]">${j.id} • Hadir: ${j.hadirCount}/5 • Alfa: ${j.alfaCount}x</p>
+                  <p class="font-extrabold ${hasAlfa ? 'text-rose-700' : 'text-slate-800'}">${idx + 1}. ${j.name}</p>
+                  <p class="text-slate-500 font-mono text-[10px]">${j.id} • Hadir: ${j.hadirCount}/5 • Alfa: ${j.alfaCount}x</p>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button onclick="printStudentPDFReport('${j.id}')" title="Cetak Laporan PDF untuk Orang Tua" class="p-1 px-2 bg-emerald-800 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-bold shadow flex items-center gap-1">
+                  <button onclick="printStudentPDFReport('${j.id}')" title="Cetak Laporan PDF untuk Orang Tua" class="p-1 px-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-bold shadow-xs flex items-center gap-1">
                     📄 PDF
                   </button>
-                  <button onclick="openEditModal('${j.id}', '${j.name}', '', '${viewDateStr}', '')" title="Koreksi salah satu sholat santri ini" class="p-1 px-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded-lg text-[10px] font-bold">
+                  <button onclick="openEditModal('${j.id}', '${j.name}', '', '${viewDateStr}', '')" title="Koreksi salah satu sholat santri ini" class="p-1 px-2 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-lg text-[10px] font-bold">
                     ✏️
                   </button>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-1 pt-0.5 border-t border-slate-800/80">
+              <div class="flex flex-wrap gap-1 pt-0.5 border-t border-slate-200/70">
                 ${prayerList.map(p => getPrayerBadge(p, j.prayerStatus[p])).join('')}
               </div>
             </div>
@@ -1712,22 +1745,22 @@
         ranking.forEach((r, idx) => {
           const isHighAlfa = r.alfa > (targetPerSantri * 0.2);
           let noteArr = [];
-          if (r.masbuq > 0) noteArr.push(`<span class="text-amber-400 font-bold">${r.masbuq}x Masbuq</span>`);
-          if (r.pulang > 0) noteArr.push(`<span class="text-blue-400 font-bold">${r.pulang}x Pulang</span>`);
-          if (r.sakit > 0) noteArr.push(`<span class="text-purple-400 font-bold">${r.sakit}x Sakit</span>`);
+          if (r.masbuq > 0) noteArr.push(`<span class="text-amber-600 font-bold">${r.masbuq}x Masbuq</span>`);
+          if (r.pulang > 0) noteArr.push(`<span class="text-blue-600 font-bold">${r.pulang}x Pulang</span>`);
+          if (r.sakit > 0) noteArr.push(`<span class="text-purple-600 font-bold">${r.sakit}x Sakit</span>`);
           const noteStr = noteArr.length > 0 ? ` • ${noteArr.join(', ')}` : '';
 
           container.innerHTML += `
-            <div class="flex items-center justify-between p-2.5 bg-slate-900 rounded-xl border ${isHighAlfa ? 'border-rose-900/60' : 'border-slate-700/60'} text-xs">
+            <div class="flex items-center justify-between p-3 bg-slate-50/80 rounded-xl border ${isHighAlfa ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200'} text-xs">
               <div>
-                <p class="font-bold ${isHighAlfa ? 'text-rose-300' : 'text-slate-200'}">${idx + 1}. ${r.name}</p>
+                <p class="font-extrabold ${isHighAlfa ? 'text-rose-700' : 'text-slate-800'}">${idx + 1}. ${r.name}</p>
                 <p class="text-slate-400 font-mono text-[11px]">${r.id} • Hadir: ${r.hadir}/${r.target}${noteStr}</p>
               </div>
               <div class="flex items-center gap-1.5">
-                <button onclick="printStudentPDFReport('${r.id}')" title="Cetak Laporan PDF untuk Orang Tua" class="p-1 px-2 bg-emerald-800 hover:bg-emerald-700 text-white rounded-lg text-[10px] font-bold shadow flex items-center gap-1">
+                <button onclick="printStudentPDFReport('${r.id}')" title="Cetak Laporan PDF untuk Orang Tua" class="p-1 px-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-bold shadow-xs flex items-center gap-1">
                   📄 PDF
                 </button>
-                <span class="px-2 py-1 rounded-lg text-[10px] font-bold ${r.alfa > 0 ? 'bg-rose-950 text-rose-300 border border-rose-800' : 'bg-emerald-950 text-emerald-300 border border-emerald-800'}">
+                <span class="px-2 py-1 rounded-lg text-[10px] font-bold ${r.alfa > 0 ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
                   ${r.alfa}x Alfa
                 </span>
               </div>
