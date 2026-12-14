@@ -1,4 +1,4 @@
-const CACHE_NAME = 'absensi-jamaah-v7'; // Ganti v3 jadi v4
+const CACHE_NAME = 'absensi-jamaah-v8'; // Ganti v3 jadi v4
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
